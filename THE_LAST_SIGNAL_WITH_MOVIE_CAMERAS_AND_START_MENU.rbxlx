@@ -1,0 +1,808 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4">
+  
+  
+  <Item class="DataModel" referent="RBX0">
+    
+    
+    <Properties>
+      
+      
+      <string name="Name">THE LAST SIGNAL</string>
+      
+    
+    </Properties>
+    
+    
+    <Item class="Folder" referent="RBX1">
+      
+      
+      <Properties>
+        
+        
+        <string name="Name">ServerScriptService</string>
+        
+      
+      </Properties>
+      
+      
+      <Item class="Script" referent="RBX2">
+        
+        
+        <Properties>
+          
+          
+          <string name="Name">THE_LAST_SIGNAL_BUILDER</string>
+          
+          
+          <bool name="Disabled">false</bool>
+          
+          
+          <ProtectedString name="Source">-- THE LAST SIGNAL | Unified Facility Builder
+-- Target movie runtime: 3 hours 43 minutes (223 minutes)
+-- Place this Script in ServerScriptService and run the experience once.
+-- It creates the documented facility environment and presentation systems.
+-- This builds a set for a watchable movie; it does not contain finished film footage.
+
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local old = Workspace:FindFirstChild("LAST_SIGNAL_FACILITY")
+if old then old:Destroy() end
+
+local map = Instance.new("Folder")
+map.Name = "LAST_SIGNAL_FACILITY"
+map.Parent = Workspace
+
+local function folder(parent, name)
+    local f = Instance.new("Folder")
+    f.Name = name
+    f.Parent = parent
+    return f
+end
+
+local function part(parent, name, size, pos, color, material, anchored, transparency, canCollide)
+    local p = Instance.new("Part")
+    p.Name = name
+    p.Size = size
+    p.Position = pos
+    p.Anchored = anchored ~= false
+    p.Color = color or Color3.fromRGB(75, 78, 82)
+    p.Material = material or Enum.Material.Concrete
+    p.Transparency = transparency or 0
+    p.CanCollide = canCollide ~= false
+    p.TopSurface = Enum.SurfaceType.Smooth
+    p.BottomSurface = Enum.SurfaceType.Smooth
+    p.Parent = parent
+    return p
+end
+
+local function sign(parent, name, text, pos, size, color)
+    local p = part(parent, name, size or Vector3.new(12, 3, 0.35), pos,
+        Color3.fromRGB(25, 27, 30), Enum.Material.Metal)
+    local gui = Instance.new("SurfaceGui")
+    gui.Face = Enum.NormalId.Front
+    gui.Parent = p
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.fromScale(1, 1)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = color or Color3.fromRGB(235, 55, 45)
+    label.TextScaled = true
+    label.Font = Enum.Font.GothamBold
+    label.Parent = gui
+    return p
+end
+
+local function light(parent, name, pos, color, brightness, range, shadows)
+    local holder = part(parent, name, Vector3.new(1, 0.3, 1), pos,
+        color, Enum.Material.Neon, true, 0, false)
+    local l = Instance.new("PointLight")
+    l.Color = color
+    l.Brightness = brightness or 1
+    l.Range = range or 18
+    l.Shadows = shadows ~= false
+    l.Parent = holder
+    return holder, l
+end
+
+local concrete = Color3.fromRGB(69, 72, 76)
+local dark = Color3.fromRGB(31, 34, 38)
+local metal = Color3.fromRGB(83, 89, 94)
+local red = Color3.fromRGB(170, 25, 22)
+local yellow = Color3.fromRGB(220, 176, 40)
+local glass = Color3.fromRGB(95, 145, 155)
+
+local function room(parent, name, center, size, height, openings)
+    local f = folder(parent, name)
+    part(f, "Floor", Vector3.new(size.X, 2, size.Z),
+        center + Vector3.new(0, 0, 0), concrete, Enum.Material.Concrete)
+    part(f, "Ceiling", Vector3.new(size.X, 2, size.Z),
+        center + Vector3.new(0, height, 0), dark, Enum.Material.Metal)
+    local wallY = center.Y + height / 2
+    local wallH = height
+    local thickness = 2
+    part(f, "West Wall", Vector3.new(thickness, wallH, size.Z),
+        center + Vector3.new(-size.X/2, height/2, 0), concrete)
+    part(f, "East Wall", Vector3.new(thickness, wallH, size.Z),
+        center + Vector3.new(size.X/2, height/2, 0), concrete)
+    local opening = openings and openings.north or 0
+    if opening &gt; 0 then
+        local side = (size.X - opening) / 2
+        part(f, "North Wall Left", Vector3.new(side, wallH, thickness),
+            center + Vector3.new(-(opening/2 + side/2), height/2, -size.Z/2), concrete)
+        part(f, "North Wall Right", Vector3.new(side, wallH, thickness),
+            center + Vector3.new(opening/2 + side/2, height/2, -size.Z/2), concrete)
+        part(f, "North Header", Vector3.new(opening, 5, thickness),
+            center + Vector3.new(0, height-2.5, -size.Z/2), concrete)
+    else
+        part(f, "North Wall", Vector3.new(size.X, wallH, thickness),
+            center + Vector3.new(0, height/2, -size.Z/2), concrete)
+    end
+    part(f, "South Wall", Vector3.new(size.X, wallH, thickness),
+        center + Vector3.new(0, height/2, size.Z/2), concrete)
+    return f
+end
+
+-- Main foundation and corridor
+local foundation = folder(map, "FOUNDATION")
+part(foundation, "Main Facility Floor", Vector3.new(500, 2, 400),
+    Vector3.new(0, 0, 0), concrete)
+part(foundation, "Main Ceiling", Vector3.new(500, 2, 400),
+    Vector3.new(0, 31, 0), dark, Enum.Material.Metal)
+part(foundation, "West Outer Wall", Vector3.new(2, 32, 400),
+    Vector3.new(-251, 16, 0), concrete)
+part(foundation, "East Outer Wall", Vector3.new(2, 32, 400),
+    Vector3.new(251, 16, 0), concrete)
+part(foundation, "North Outer Wall", Vector3.new(500, 32, 2),
+    Vector3.new(0, 16, -201), concrete)
+part(foundation, "South Outer Wall Left", Vector3.new(210, 32, 2),
+    Vector3.new(-145, 16, 201), concrete)
+part(foundation, "South Outer Wall Right", Vector3.new(210, 32, 2),
+    Vector3.new(145, 16, 201), concrete)
+part(foundation, "Corridor West Wall", Vector3.new(2, 30, 300),
+    Vector3.new(-22, 15, 5), concrete)
+part(foundation, "Corridor East Wall", Vector3.new(2, 30, 300),
+    Vector3.new(22, 15, 5), concrete)
+for z = -145, 145, 20 do
+    part(foundation, "Yellow Floor Marking", Vector3.new(0.35, 0.08, 7),
+        Vector3.new(-18, 1.08, z), yellow, Enum.Material.Neon, true, 0, false)
+    part(foundation, "Yellow Floor Marking", Vector3.new(0.35, 0.08, 7),
+        Vector3.new(18, 1.08, z), yellow, Enum.Material.Neon, true, 0, false)
+end
+
+-- Main facility sections
+local entrance = room(map, "ENTRANCE_AND_SECURITY", Vector3.new(0, 1, -145),
+    Vector3.new(180, 0, 100), 28, {north = 42})
+sign(entrance, "Entrance Sign", "THE LAST SIGNAL  |  RESEARCH FACILITY",
+    Vector3.new(0, 18, -194), Vector3.new(34, 5, 0.5))
+part(entrance, "Security Booth", Vector3.new(30, 12, 20),
+    Vector3.new(-55, 7, -145), metal, Enum.Material.Metal)
+part(entrance, "Reception Desk", Vector3.new(24, 4, 6),
+    Vector3.new(35, 3, -150), dark, Enum.Material.Metal)
+sign(entrance, "Restricted Sign", "AUTHORIZED PERSONNEL ONLY",
+    Vector3.new(75, 12, -194), Vector3.new(18, 3, 0.4))
+
+local admin = room(map, "ADMINISTRATION", Vector3.new(0, 1, 95),
+    Vector3.new(180, 0, 120), 28, {north = 44})
+sign(admin, "Admin Sign", "ADMINISTRATION", Vector3.new(0, 17, 35))
+for x = -65, 65, 65 do
+    for z = 65, 125, 30 do
+        part(admin, "Office Desk", Vector3.new(22, 3, 9),
+            Vector3.new(x, 3, z), dark, Enum.Material.Metal)
+        part(admin, "Office Monitor", Vector3.new(7, 5, 1),
+            Vector3.new(x, 7, z-2), Color3.fromRGB(15, 45, 55), Enum.Material.Glass)
+        part(admin, "Filing Cabinet", Vector3.new(5, 10, 5),
+            Vector3.new(x+14, 6, z+5), metal, Enum.Material.Metal)
+    end
+end
+part(admin, "Reception Counter", Vector3.new(38, 4, 8),
+    Vector3.new(0, 3, 55), dark, Enum.Material.Metal)
+
+local labs = room(map, "LABORATORIES", Vector3.new(135, 1, -95),
+    Vector3.new(190, 0, 100), 28, {north = 42})
+sign(labs, "Lab Sign", "RESEARCH LABORATORIES", Vector3.new(135, 17, -144))
+for x = 70, 200, 32 do
+    part(labs, "Research Table", Vector3.new(20, 3, 12),
+        Vector3.new(x, 3, -95), metal, Enum.Material.Metal)
+    part(labs, "Specimen Container", Vector3.new(5, 9, 5),
+        Vector3.new(x, 9, -95), glass, Enum.Material.Glass, true, 0.35)
+    part(labs, "Research Console", Vector3.new(7, 5, 4),
+        Vector3.new(x, 5, -112), dark, Enum.Material.Metal)
+end
+part(labs, "Observation Glass", Vector3.new(1, 13, 50),
+    Vector3.new(225, 14, -95), glass, Enum.Material.Glass, true, 0.45)
+
+local containment = room(map, "CONTAINMENT", Vector3.new(-135, 1, -95),
+    Vector3.new(190, 0, 100), 28, {north = 42})
+sign(containment, "Containment Sign", "CONTAINMENT  |  DO NOT ENTER",
+    Vector3.new(-135, 17, -144))
+for x = -205, -65, 35 do
+    part(containment, "Containment Cell", Vector3.new(24, 18, 20),
+        Vector3.new(x, 10, -90), dark, Enum.Material.Metal)
+    for dx = -8, 8, 4 do
+        part(containment, "Cell Bar", Vector3.new(0.5, 15, 0.5),
+            Vector3.new(x+dx, 9, -79), metal, Enum.Material.Metal)
+    end
+    light(containment, "Cell Warning Light", Vector3.new(x, 19, -78), red, 1.5, 14)
+end
+part(containment, "Containment Control Desk", Vector3.new(30, 4, 8),
+    Vector3.new(-135, 3, -125), dark, Enum.Material.Metal)
+
+-- Medical wing
+local medical = room(map, "MEDICAL_WING", Vector3.new(0, 1, 150),
+    Vector3.new(150, 0, 55), 26, {north = 35})
+sign(medical, "Medical Sign", "MEDICAL  |  QUARANTINE", Vector3.new(0, 16, 122))
+for x = -48, 48, 48 do
+    part(medical, "Hospital Bed", Vector3.new(22, 3, 9),
+        Vector3.new(x, 3, 150), Color3.fromRGB(175, 180, 180), Enum.Material.Metal)
+    part(medical, "Medical Monitor", Vector3.new(5, 7, 3),
+        Vector3.new(x, 7, 140), dark, Enum.Material.Metal)
+    part(medical, "IV Stand", Vector3.new(1, 12, 1),
+        Vector3.new(x+12, 7, 150), metal, Enum.Material.Metal)
+end
+
+-- Records archive
+local archive = room(map, "RECORDS_ARCHIVE", Vector3.new(165, 1, 150),
+    Vector3.new(70, 0, 65), 26, {north = 24})
+sign(archive, "Archive Sign", "RECORDS ARCHIVE  |  CLASSIFIED",
+    Vector3.new(165, 16, 117))
+for x = 140, 190, 16 do
+    part(archive, "Archive Shelf", Vector3.new(4, 19, 48),
+        Vector3.new(x, 10, 150), metal, Enum.Material.Metal)
+end
+sign(archive, "The First File", "FILE: THE FIRST  |  RESTRICTED",
+    Vector3.new(165, 12, 178), Vector3.new(16, 3, 0.3))
+sign(archive, "Experiment File", "EXPERIMENT 027",
+    Vector3.new(165, 8, 178), Vector3.new(12, 2, 0.3), yellow)
+
+-- Staff quarters
+local quarters = room(map, "STAFF_QUARTERS", Vector3.new(0, 1, 205),
+    Vector3.new(140, 0, 65), 25, {north = 30})
+sign(quarters, "Quarters Sign", "STAFF QUARTERS", Vector3.new(0, 15, 174))
+for x = -48, 48, 48 do
+    for z = 190, 220, 30 do
+        part(quarters, "Dormitory Bed", Vector3.new(20, 3, 8),
+            Vector3.new(x, 3, z), Color3.fromRGB(95, 105, 110), Enum.Material.Fabric)
+        part(quarters, "Locker", Vector3.new(5, 12, 5),
+            Vector3.new(x+13, 7, z), metal, Enum.Material.Metal)
+        part(quarters, "Personal Desk", Vector3.new(12, 3, 6),
+            Vector3.new(x-13, 3, z), dark, Enum.Material.Metal)
+    end
+end
+part(quarters, "Common Room Table", Vector3.new(22, 3, 12),
+    Vector3.new(0, 3, 230), dark, Enum.Material.Wood)
+
+-- Security control room and generator room
+local control = room(map, "SECURITY_CONTROL_ROOM", Vector3.new(195, 1, 95),
+    Vector3.new(75, 0, 65), 26, {north = 20})
+sign(control, "Security Control Sign", "SECURITY CONTROL",
+    Vector3.new(195, 16, 62))
+for x = 170, 220, 12 do
+    part(control, "Surveillance Monitor", Vector3.new(10, 7, 1),
+        Vector3.new(x, 12, 67), Color3.fromRGB(12, 48, 55), Enum.Material.Glass)
+end
+part(control, "Operator Desk", Vector3.new(45, 3, 10),
+    Vector3.new(195, 3, 87), dark, Enum.Material.Metal)
+for i = 1, 6 do
+    local cam = part(control, "Security Camera " .. i, Vector3.new(3, 2, 4),
+        Vector3.new(165 + i*10, 22, 95), metal, Enum.Material.Metal)
+    light(control, "Camera Indicator", cam.Position + Vector3.new(0, 1.5, 0), red, 0.4, 6)
+end
+
+local generator = room(map, "GENERATOR_ROOM", Vector3.new(-195, 1, 95),
+    Vector3.new(80, 0, 70), 27, {north = 20})
+sign(generator, "Generator Sign", "BACKUP POWER  |  GENERATOR ROOM",
+    Vector3.new(-195, 16, 60))
+for x = -220, -170, 25 do
+    part(generator, "Backup Generator", Vector3.new(18, 13, 12),
+        Vector3.new(x, 7, 100), dark, Enum.Material.Metal)
+    part(generator, "Generator Control Panel", Vector3.new(5, 7, 2),
+        Vector3.new(x, 8, 92), metal, Enum.Material.Metal)
+end
+part(generator, "Fuel Tank", Vector3.new(10, 18, 10),
+    Vector3.new(-225, 10, 125), metal, Enum.Material.Metal)
+
+-- Sector 09 and reactor chamber
+local sector = room(map, "SECTOR_09", Vector3.new(0, 1, 305),
+    Vector3.new(180, 0, 110), 30, {north = 44})
+sign(sector, "Sector 09 Sign", "SECTOR 09  |  EXPERIMENTAL",
+    Vector3.new(0, 18, 250))
+part(sector, "Central Experiment Pod", Vector3.new(20, 24, 20),
+    Vector3.new(0, 13, 305), glass, Enum.Material.Glass, true, 0.45)
+part(sector, "Pod Base", Vector3.new(30, 3, 30),
+    Vector3.new(0, 2, 305), metal, Enum.Material.Metal)
+for x = -65, 65, 65 do
+    part(sector, "Sector Console", Vector3.new(18, 5, 7),
+        Vector3.new(x, 4, 290), dark, Enum.Material.Metal)
+    light(sector, "Sector Warning Light", Vector3.new(x, 20, 280), red, 1.8, 22)
+end
+local reactor = folder(map, "REACTOR_ROOM")
+part(reactor, "Reactor Platform", Vector3.new(100, 3, 70),
+    Vector3.new(0, 1, 270), dark, Enum.Material.Metal)
+part(reactor, "Reactor Core", Vector3.new(18, 30, 18),
+    Vector3.new(0, 17, 270), Color3.fromRGB(70, 120, 130), Enum.Material.Neon)
+for x = -40, 40, 40 do
+    part(reactor, "Reactor Support", Vector3.new(5, 32, 5),
+        Vector3.new(x, 16, 270), metal, Enum.Material.Metal)
+    part(reactor, "Cooling Pipe", Vector3.new(4, 4, 65),
+        Vector3.new(x, 25, 270), metal, Enum.Material.Metal)
+end
+sign(reactor, "Reactor Warning", "REACTOR CORE  |  CRITICAL",
+    Vector3.new(0, 13, 232), Vector3.new(18, 4, 0.4))
+
+-- Maintenance tunnels and underground secret laboratory
+local tunnels = folder(map, "MAINTENANCE_TUNNELS")
+part(tunnels, "Tunnel Floor", Vector3.new(180, 2, 300),
+    Vector3.new(0, -32, 15), dark, Enum.Material.Metal)
+part(tunnels, "Tunnel Ceiling", Vector3.new(180, 2, 300),
+    Vector3.new(0, -10, 15), dark, Enum.Material.Metal)
+part(tunnels, "Tunnel West Wall", Vector3.new(2, 22, 300),
+    Vector3.new(-90, -21, 15), concrete)
+part(tunnels, "Tunnel East Wall", Vector3.new(2, 22, 300),
+    Vector3.new(90, -21, 15), concrete)
+for z = -110, 130, 40 do
+    part(tunnels, "Overhead Pipe", Vector3.new(3, 3, 35),
+        Vector3.new(-45, -14, z), metal, Enum.Material.Metal)
+    part(tunnels, "Electrical Cabinet", Vector3.new(8, 12, 5),
+        Vector3.new(65, -25, z), dark, Enum.Material.Metal)
+    light(tunnels, "Tunnel Emergency Light", Vector3.new(0, -12, z), red, 1.2, 20)
+end
+part(tunnels, "Elevator Platform", Vector3.new(18, 2, 18),
+    Vector3.new(0, -30, -125), metal, Enum.Material.Metal)
+part(tunnels, "Cross Tunnel Floor", Vector3.new(180, 2, 30),
+    Vector3.new(0, -32, 15), dark, Enum.Material.Metal)
+
+local secret = room(map, "SECRET_LABORATORY", Vector3.new(0, -31, -190),
+    Vector3.new(100, 0, 90), 22, {north = 20})
+sign(secret, "Secret Lab Sign", "CLASSIFIED  |  PROJECT ORIGIN",
+    Vector3.new(0, -17, -235))
+part(secret, "Primary Specimen Platform", Vector3.new(24, 3, 24),
+    Vector3.new(0, -29, -190), metal, Enum.Material.Metal)
+part(secret, "Primary Specimen Chamber", Vector3.new(14, 18, 14),
+    Vector3.new(0, -19, -190), glass, Enum.Material.Glass, true, 0.4)
+for x = -35, 35, 35 do
+    part(secret, "Research Desk", Vector3.new(16, 3, 7),
+        Vector3.new(x, -29, -215), dark, Enum.Material.Metal)
+    part(secret, "Research Terminal", Vector3.new(6, 6, 2),
+        Vector3.new(x, -25, -218), Color3.fromRGB(15, 55, 60), Enum.Material.Glass)
+    light(secret, "Secret Lab Red Light", Vector3.new(x, -14, -220), red, 1.5, 16)
+end
+
+-- Additional industrial details, vents, drains, cables, pipes and evidence
+local details = folder(map, "INDUSTRIAL_DETAILS")
+for z = -170, 170, 34 do
+    part(details, "Ceiling Pipe", Vector3.new(2, 2, 30),
+        Vector3.new(-8, 27, z), metal, Enum.Material.Metal)
+    part(details, "Ceiling Pipe", Vector3.new(2, 2, 30),
+        Vector3.new(8, 27, z), metal, Enum.Material.Metal)
+    part(details, "Wall Vent Frame", Vector3.new(1, 8, 10),
+        Vector3.new(-20.5, 14, z), metal, Enum.Material.Metal)
+    part(details, "Wall Vent Frame", Vector3.new(1, 8, 10),
+        Vector3.new(20.5, 14, z), metal, Enum.Material.Metal)
+    part(details, "Floor Drain", Vector3.new(5, 0.2, 5),
+        Vector3.new(0, 1.15, z), dark, Enum.Material.Metal, true, 0, false)
+    part(details, "Drain Grate", Vector3.new(4, 0.25, 4),
+        Vector3.new(0, 1.3, z), metal, Enum.Material.DiamondPlate, true, 0, false)
+    part(details, "Cable Junction Box", Vector3.new(4, 5, 2),
+        Vector3.new(-20, 10, z), dark, Enum.Material.Metal)
+    light(details, "Junction Indicator", Vector3.new(-17.5, 11, z), red, 0.3, 5, false)
+end
+
+for i = 1, 12 do
+    local x = -180 + (i % 6) * 70
+    local z = -160 + math.floor(i / 6) * 250
+    part(details, "Abandoned Supply Crate", Vector3.new(9, 8, 9),
+        Vector3.new(x, 5, z), Color3.fromRGB(95, 76, 52), Enum.Material.Wood)
+    part(details, "Debris", Vector3.new(7, 1, 4),
+        Vector3.new(x+7, 2, z+5), metal, Enum.Material.Metal)
+end
+for i = 1, 8 do
+    local z = -140 + i * 38
+    local speaker = part(details, "Intercom Speaker", Vector3.new(5, 3, 2),
+        Vector3.new(0, 20, z), dark, Enum.Material.Metal)
+    light(details, "Intercom Red Indicator", speaker.Position + Vector3.new(0, 0, 1.2), red, 0.25, 5, false)
+end
+
+-- Evidence and environmental damage
+local evidence = folder(map, "EVIDENCE_AND_DAMAGE")
+sign(evidence, "Evacuation Warning", "EVACUATION ORDER  |  DO NOT RETURN",
+    Vector3.new(-20, 12, 15), Vector3.new(18, 4, 0.4))
+sign(evidence, "Handwritten Warning", "IT IS STILL IN HERE",
+    Vector3.new(20, 10, 85), Vector3.new(14, 3, 0.4), Color3.fromRGB(220, 40, 35))
+part(evidence, "Abandoned ID Card", Vector3.new(2, 0.2, 3),
+    Vector3.new(8, 1.3, 98), Color3.fromRGB(180, 180, 160), Enum.Material.Plastic)
+part(evidence, "Abandoned Backpack", Vector3.new(4, 6, 3),
+    Vector3.new(-12, 4, 120), Color3.fromRGB(45, 55, 60), Enum.Material.Fabric)
+part(evidence, "Fallen Ceiling Panel", Vector3.new(18, 1, 8),
+    Vector3.new(45, 2, 140), metal, Enum.Material.Metal)
+part(evidence, "Exposed Wire Bundle", Vector3.new(1, 1, 18),
+    Vector3.new(48, 4, 140), red, Enum.Material.Neon)
+part(evidence, "Collapsed Vent", Vector3.new(8, 2, 8),
+    Vector3.new(-45, 2, 145), metal, Enum.Material.Metal)
+for i = 1, 6 do
+    part(evidence, "Broken Wall Panel", Vector3.new(1, 8, 12),
+        Vector3.new(-21, 8, -100 + i*35), dark, Enum.Material.CorrodedMetal)
+end
+
+-- Doors: decorative, non-operating set dressing
+local doors = folder(map, "DECORATIVE_DOORS")
+for i, z in ipairs({-145, -45, 55, 155, 255}) do
+    local frame = part(doors, "Door Frame " .. i, Vector3.new(16, 22, 2),
+        Vector3.new(0, 12, z), metal, Enum.Material.Metal, true, 0, false)
+    part(doors, "Blast Door " .. i, Vector3.new(12, 18, 1),
+        Vector3.new(0, 11, z), dark, Enum.Material.Metal, true, 0, false)
+    sign(doors, "Door Label " .. i, "RESTRICTED ACCESS",
+        Vector3.new(0, 22, z-1.2), Vector3.new(12, 2, 0.3))
+    light(doors, "Door Warning Light " .. i, Vector3.new(7, 22, z), red, 0.8, 10)
+end
+
+-- Main ceiling fixtures and corridor emergency lighting
+local lightingFolder = folder(map, "FACILITY_LIGHTS")
+for z = -165, 165, 20 do
+    local _, lamp = light(lightingFolder, "Ceiling Fixture", Vector3.new(0, 27, z),
+        Color3.fromRGB(190, 215, 225), 1.2, 25)
+    lamp.Enabled = true
+    light(lightingFolder, "Emergency Red Light", Vector3.new(-19, 22, z), red, 0.7, 15)
+    light(lightingFolder, "Emergency Red Light", Vector3.new(19, 22, z), red, 0.7, 15)
+end
+for _, p in ipairs({Vector3.new(-135, 22, -95), Vector3.new(135, 22, -95),
+    Vector3.new(0, 20, 305), Vector3.new(0, -13, 0)}) do
+    light(lightingFolder, "Warning Light", p, red, 1.3, 20)
+end
+
+-- Atmosphere and film-like presentation
+Lighting.ClockTime = 0
+Lighting.Brightness = 1
+Lighting.Ambient = Color3.fromRGB(28, 30, 36)
+Lighting.OutdoorAmbient = Color3.fromRGB(12, 14, 18)
+Lighting.FogColor = Color3.fromRGB(18, 21, 26)
+Lighting.FogStart = 35
+Lighting.FogEnd = 260
+Lighting.ExposureCompensation = -0.35
+
+local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+atmosphere.Density = 0.32
+atmosphere.Offset = 0.15
+atmosphere.Color = Color3.fromRGB(145, 155, 170)
+atmosphere.Decay = Color3.fromRGB(35, 38, 48)
+atmosphere.Glare = 0.08
+atmosphere.Haze = 2
+atmosphere.Parent = Lighting
+
+local color = Lighting:FindFirstChild("LAST_SIGNAL_COLOR") or Instance.new("ColorCorrectionEffect")
+color.Name = "LAST_SIGNAL_COLOR"
+color.Brightness = -0.06
+color.Contrast = 0.22
+color.Saturation = -0.28
+color.TintColor = Color3.fromRGB(205, 210, 220)
+color.Parent = Lighting
+
+local bloom = Lighting:FindFirstChild("LAST_SIGNAL_BLOOM") or Instance.new("BloomEffect")
+bloom.Name = "LAST_SIGNAL_BLOOM"
+bloom.Intensity = 0.25
+bloom.Size = 18
+bloom.Threshold = 1.5
+bloom.Parent = Lighting
+
+-- Power system: fire Blackout or RestorePower from server code to control lights.
+local power = folder(map, "POWER_SYSTEM")
+local powerOn = Instance.new("BoolValue")
+powerOn.Name = "PowerOn"
+powerOn.Value = true
+powerOn.Parent = power
+local blackout = Instance.new("BindableEvent")
+blackout.Name = "Blackout"
+blackout.Parent = power
+local restore = Instance.new("BindableEvent")
+restore.Name = "RestorePower"
+restore.Parent = power
+
+local function setPower(on)
+    powerOn.Value = on
+    for _, item in ipairs(map:GetDescendants()) do
+        if item:IsA("PointLight") or item:IsA("SpotLight") or item:IsA("SurfaceLight") then
+            local n = item.Parent and item.Parent.Name:lower() or ""
+            local keep = n:find("emergency") or n:find("warning") or n:find("red") or n:find("indicator")
+            item.Enabled = on or keep ~= nil
+        end
+    end
+end
+blackout.Event:Connect(function() setPower(false) end)
+restore.Event:Connect(function() setPower(true) end)
+
+-- Metadata for the intended watchable movie structure.
+local movie = folder(ReplicatedStorage, "THE_LAST_SIGNAL_MOVIE")
+local runtime = Instance.new("IntValue")
+runtime.Name = "TargetRuntimeMinutes"
+runtime.Value = 223
+runtime.Parent = movie
+local runtimeText = Instance.new("StringValue")
+runtimeText.Name = "TargetRuntime"
+runtimeText.Value = "3 hours 43 minutes"
+runtimeText.Parent = movie
+local chapters = folder(movie, "CHAPTERS")
+local chapterData = {
+    {"01 - The Facility", 25},
+    {"02 - The Power Failure", 30},
+    {"03 - Something Is Inside", 35},
+    {"04 - Experiment 027", 30},
+    {"05 - The Forgotten", 35},
+    {"06 - The First", 38},
+    {"07 - The Last Signal", 30}
+}
+for _, data in ipairs(chapterData) do
+    local chapter = Instance.new("IntValue")
+    chapter.Name = data[1]
+    chapter.Value = data[2]
+    chapter.Parent = chapters
+end
+
+print("THE LAST SIGNAL facility build complete. Movie target runtime: 223 minutes.")
+print("This is the environment/set build, not the completed 223-minute film.")
+</ProtectedString>
+          
+        
+        </Properties>
+        
+      
+      </Item>
+      
+    
+    </Item>
+    
+  
+  </Item>
+  
+
+  <Item class="Folder" referent="RBX3">
+    <Properties>
+      <string name="Name">StarterPlayerScripts</string>
+    </Properties>
+    <Item class="LocalScript" referent="RBX4">
+      <Properties>
+        <string name="Name">THE_LAST_SIGNAL_MENU_AND_MOVIE_CAMERAS</string>
+        <bool name="Disabled">false</bool>
+        <ProtectedString name="Source">-- THE LAST SIGNAL | Start Menu + Cinematic Camera System
+-- LocalScript in StarterPlayerScripts
+-- Mobile-friendly start menu. "WATCH MOVIE" begins an automated cinematic camera preview.
+-- Chapter buttons run location-specific camera flythroughs. These are camera paths, not finished film footage.
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local camera = workspace.CurrentCamera
+
+local oldGui = playerGui:FindFirstChild("THE_LAST_SIGNAL_MENU")
+if oldGui then oldGui:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "THE_LAST_SIGNAL_MENU"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 1000
+gui.Parent = playerGui
+
+local function make(className, props, parent)
+    local obj = Instance.new(className)
+    for k, v in pairs(props) do obj[k] = v end
+    obj.Parent = parent
+    return obj
+end
+
+local shade = make("Frame", {
+    Name = "Background", Size = UDim2.fromScale(1,1),
+    BackgroundColor3 = Color3.fromRGB(3,5,8), BorderSizePixel = 0
+}, gui)
+
+local topLine = make("Frame", {
+    Size = UDim2.new(0.72,0,0,2), Position = UDim2.new(0.14,0,0.16,0),
+    BackgroundColor3 = Color3.fromRGB(155,25,25), BorderSizePixel = 0
+}, shade)
+
+local title = make("TextLabel", {
+    Size = UDim2.new(0.9,0,0.16,0), Position = UDim2.new(0.05,0,0.20,0),
+    BackgroundTransparency = 1, Text = "THE LAST SIGNAL",
+    TextColor3 = Color3.fromRGB(235,235,235), TextScaled = true,
+    Font = Enum.Font.GothamBlack
+}, shade)
+
+local subtitle = make("TextLabel", {
+    Size = UDim2.new(0.9,0,0.06,0), Position = UDim2.new(0.05,0,0.36,0),
+    BackgroundTransparency = 1, Text = "AN ABANDONED FACILITY. A SIGNAL THAT NEVER STOPPED.",
+    TextColor3 = Color3.fromRGB(170,175,180), TextScaled = true,
+    Font = Enum.Font.Gotham, TextWrapped = true
+}, shade)
+
+local runtime = make("TextLabel", {
+    Size = UDim2.new(0.8,0,0.04,0), Position = UDim2.new(0.1,0,0.44,0),
+    BackgroundTransparency = 1, Text = "FEATURE PRESENTATION  •  3 HOURS 43 MINUTES",
+    TextColor3 = Color3.fromRGB(155,35,35), TextScaled = true,
+    Font = Enum.Font.GothamMedium
+}, shade)
+
+local function button(text, y, parent)
+    local b = make("TextButton", {
+        Size = UDim2.new(0.42,0,0.075,0), Position = UDim2.new(0.29,0,y,0),
+        BackgroundColor3 = Color3.fromRGB(20,23,28), BorderColor3 = Color3.fromRGB(125,30,30),
+        BorderSizePixel = 1, Text = text, TextColor3 = Color3.fromRGB(240,240,240),
+        TextScaled = true, Font = Enum.Font.GothamBold, AutoButtonColor = true
+    }, parent)
+    make("UICorner", {CornerRadius = UDim.new(0,5)}, b)
+    return b
+end
+
+local menuButtons = make("Frame", {
+    Name = "MenuButtons", Size = UDim2.fromScale(1,0.36), Position = UDim2.fromScale(0,0.53),
+    BackgroundTransparency = 1
+}, shade)
+
+local watchButton = button("WATCH MOVIE", 0.02, menuButtons)
+local chaptersButton = button("CHAPTER SELECT", 0.12, menuButtons)
+
+local footer = make("TextLabel", {
+    Size = UDim2.new(0.9,0,0.04,0), Position = UDim2.new(0.05,0,0.94,0),
+    BackgroundTransparency = 1, Text = "A CINEMATIC EXPERIENCE",
+    TextColor3 = Color3.fromRGB(95,100,108), TextScaled = true, Font = Enum.Font.Gotham
+}, shade)
+
+local chapterPanel = make("Frame", {
+    Name = "ChapterPanel", Size = UDim2.new(0.72,0,0.62,0), Position = UDim2.new(0.14,0,0.19,0),
+    BackgroundColor3 = Color3.fromRGB(8,10,14), BackgroundTransparency = 0.03,
+    BorderColor3 = Color3.fromRGB(125,30,30), Visible = false
+}, shade)
+make("UICorner", {CornerRadius = UDim.new(0,6)}, chapterPanel)
+
+local chapterTitle = make("TextLabel", {
+    Size = UDim2.new(0.9,0,0.11,0), Position = UDim2.new(0.05,0,0.02,0),
+    BackgroundTransparency = 1, Text = "SELECT A CHAPTER",
+    TextColor3 = Color3.fromRGB(235,235,235), TextScaled = true, Font = Enum.Font.GothamBold
+}, chapterPanel)
+
+local chapterNames = {
+    "01  THE FACILITY",
+    "02  THE POWER FAILURE",
+    "03  SOMETHING IS INSIDE",
+    "04  EXPERIMENT 027",
+    "05  THE FORGOTTEN",
+    "06  THE FIRST",
+    "07  THE LAST SIGNAL"
+}
+local chapterButtons = {}
+for i, name in ipairs(chapterNames) do
+    local b = make("TextButton", {
+        Size = UDim2.new(0.84,0,0.085,0), Position = UDim2.new(0.08,0,0.14 + (i-1)*0.105,0),
+        BackgroundColor3 = Color3.fromRGB(20,23,28), BorderColor3 = Color3.fromRGB(85,35,35),
+        Text = name, TextColor3 = Color3.fromRGB(225,225,225), TextScaled = true,
+        Font = Enum.Font.GothamMedium
+    }, chapterPanel)
+    chapterButtons[i] = b
+end
+local backButton = make("TextButton", {
+    Size = UDim2.new(0.36,0,0.075,0), Position = UDim2.new(0.32,0,0.90,0),
+    BackgroundColor3 = Color3.fromRGB(45,18,18), BorderSizePixel = 0,
+    Text = "BACK", TextColor3 = Color3.fromRGB(255,255,255), TextScaled = true,
+    Font = Enum.Font.GothamBold
+}, chapterPanel)
+
+local paths = {
+    -- Each shot is a camera position and the point it looks toward.
+    {
+        {Vector3.new(0,12,-205), Vector3.new(0,5,-145), 5},
+        {Vector3.new(0,10,-125), Vector3.new(0,4,-70), 5},
+        {Vector3.new(18,9,-55), Vector3.new(-15,4,-20), 5},
+    },
+    {
+        {Vector3.new(0,8,-75), Vector3.new(0,4,-20), 4},
+        {Vector3.new(-18,8,0), Vector3.new(0,4,45), 5},
+        {Vector3.new(0,11,70), Vector3.new(0,4,130), 5},
+    },
+    {
+        {Vector3.new(95,10,-70), Vector3.new(135,4,-95), 5},
+        {Vector3.new(-100,10,-70), Vector3.new(-135,4,-95), 5},
+        {Vector3.new(0,7,155), Vector3.new(0,3,205), 5},
+    },
+    {
+        {Vector3.new(145,12,-145), Vector3.new(135,4,-95), 5},
+        {Vector3.new(0,-23,-160), Vector3.new(0,-29,-190), 5},
+        {Vector3.new(0,-24,-210), Vector3.new(0,-30,-190), 5},
+    },
+    {
+        {Vector3.new(-145,10,-60), Vector3.new(-135,4,-95), 5},
+        {Vector3.new(-15,7,165), Vector3.new(0,3,205), 5},
+        {Vector3.new(0,-26,0), Vector3.new(0,-31,40), 5},
+    },
+    {
+        {Vector3.new(0,10,285), Vector3.new(0,4,305), 5},
+        {Vector3.new(195,10,95), Vector3.new(195,4,95), 5},
+        {Vector3.new(0,-22,-175), Vector3.new(0,-30,-190), 5},
+    },
+    {
+        {Vector3.new(0,12,-145), Vector3.new(0,4,-90), 5},
+        {Vector3.new(0,9,235), Vector3.new(0,4,285), 5},
+        {Vector3.new(0,13,315), Vector3.new(0,4,305), 7},
+    }
+}
+
+local playing = false
+local function fadeOverlay(show)
+    local overlay = make("Frame", {
+        Size = UDim2.fromScale(1,1), BackgroundColor3 = Color3.new(0,0,0),
+        BackgroundTransparency = show and 1 or 0, BorderSizePixel = 0, ZIndex = 50
+    }, gui)
+    if show then
+        TweenService:Create(overlay, TweenInfo.new(1), {BackgroundTransparency = 0}):Play()
+    else
+        TweenService:Create(overlay, TweenInfo.new(1), {BackgroundTransparency = 1}):Play()
+        task.wait(1)
+        overlay:Destroy()
+    end
+end
+
+local function runChapter(index, returnToMenu)
+    if playing then return end
+    playing = true
+    chapterPanel.Visible = false
+    menuButtons.Visible = false
+    title.Visible = false
+    subtitle.Visible = false
+    runtime.Visible = false
+    footer.Visible = false
+    camera.CameraType = Enum.CameraType.Scriptable
+    local shots = paths[index] or paths[1]
+    for _, shot in ipairs(shots) do
+        if not playing then break end
+        local position, target, duration = shot[1], shot[2], shot[3]
+        local goal = CFrame.lookAt(position, target)
+        local tween = TweenService:Create(camera, TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {CFrame = goal})
+        tween:Play()
+        tween.Completed:Wait()
+        task.wait(0.4)
+    end
+    camera.CameraType = Enum.CameraType.Custom
+    playing = false
+    shade.Visible = true
+    menuButtons.Visible = true
+    title.Visible = true
+    subtitle.Visible = true
+    runtime.Visible = true
+    footer.Visible = true
+end
+
+watchButton.Activated:Connect(function()
+    -- Watch Movie currently launches the opening cinematic camera sequence.
+    runChapter(1, true)
+end)
+
+chaptersButton.Activated:Connect(function()
+    menuButtons.Visible = false
+    title.Visible = false
+    subtitle.Visible = false
+    runtime.Visible = false
+    chapterPanel.Visible = true
+end)
+
+backButton.Activated:Connect(function()
+    chapterPanel.Visible = false
+    menuButtons.Visible = true
+    title.Visible = true
+    subtitle.Visible = true
+    runtime.Visible = true
+end)
+
+for i, b in ipairs(chapterButtons) do
+    b.Activated:Connect(function()
+        runChapter(i, true)
+    end)
+end
+
+-- Start in menu mode. No player movement or gameplay objectives are added.
+camera.CameraType = Enum.CameraType.Custom
+</ProtectedString>
+      </Properties>
+    </Item>
+  </Item>
+</roblox>
